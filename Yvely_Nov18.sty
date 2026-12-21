@@ -28,7 +28,7 @@
     %\RequirePackage[T1]{fontenc}
     %\RequirePackage[default]{lato}
     \usepackage{fontawesome5}
-    
+
 
 %--------------------------------------------------------------------------------
 %  2-MACROS
@@ -206,6 +206,7 @@
         \RequirePackage{niceframe}
         \RequirePackage[tikz]{bclogo}
         \RequirePackage{lmodern}
+        \usetikzlibrary{shapes.arrows, arrows.meta}
 
 
     %-->Tablas con Tikz
@@ -428,7 +429,8 @@
         %\RequirePackage[demo]{graphicx} %demo->%Para utilizar el comando ttabbox{}
         \RequirePackage{float} %Utilizar figuras flotantes ([H]), no funciona con floatrow.
         \RequirePackage{caption}
-        \RequirePackage{subcaption}
+        \RequirePackage[list=false, hypcap=false]{subcaption}
+        %\RequirePackage{subcaption}
         \RequirePackage{wrapfig} %Figuras al lado de texto
         \RequirePackage[rflt]{floatflt} %Figuras flotantes entre el texto
         \RequirePackage{remreset} %Resetear numeracion de las figuras y tablas
@@ -569,33 +571,54 @@
 %}
 
 
+%\NewDocumentCommand{\apafigura}{s m +m m +m +m}{%
+%  % #1 = * (estrella) → no escalar (usar para código)
+%  % #2 = label
+%  % #3 = contenido
+%  % #4 = ancho relativo (solo se usa si NO hay estrella)
+%  % #5 = título
+%  % #6 = nota
+
+%  \begin{figure}[H]
+%    \captionsetup{type=figure}%
+%    \refstepcounter{figure}%
+%    \noindent\textbf{\figurename~\thefigure}\\[1\baselineskip]%
+%    {\itshape #5}\par
+%    \vspace{6pt}
+%    \begin{center}
+%      \IfBooleanTF{#1}{%
+%        #3%                    ← sin resizebox (para código)
+%      }{%
+%        \resizebox{#4\textwidth}{!}{#3}%  ← con resizebox (para imágenes)
+%      }%
+%    \end{center}
+%    \vspace{6pt}
+%    %\ifblank{#6}{}{\noindent\footnotesize\itshape Nota.\ \upshape #6\par}
+%    \ifblank{#6}{}{\noindent\footnotesize\itshape Nota.\ #6\par}
+%    \addcontentsline{lof}{figure}{\protect\numberline{\thefigure}#5}
+%    \label{#2}
+%  \end{figure}
+%}
+
 \NewDocumentCommand{\apafigura}{s m +m m +m +m}{%
-  % #1 = * (estrella) → no escalar (usar para código)
-  % #2 = label
-  % #3 = contenido
-  % #4 = ancho relativo (solo se usa si NO hay estrella)
-  % #5 = título
-  % #6 = nota
   \begin{figure}[H]
-    \refstepcounter{figure}%
+    \captionlistentry{#5}%
     \noindent\textbf{\figurename~\thefigure}\\[1\baselineskip]%
     {\itshape #5}\par
     \vspace{6pt}
     \begin{center}
       \IfBooleanTF{#1}{%
-        #3%                    ← sin resizebox (para código)
+        #3%
       }{%
-        \resizebox{#4\textwidth}{!}{#3}%  ← con resizebox (para imágenes)
+        \resizebox{#4\textwidth}{!}{#3}%
       }%
     \end{center}
     \vspace{6pt}
-    %\ifblank{#6}{}{\noindent\footnotesize\itshape Nota.\ \upshape #6\par}
     \ifblank{#6}{}{\noindent\footnotesize\itshape Nota.\ #6\par}
-    \addcontentsline{lof}{figure}{\protect\numberline{\thefigure}#5}
     \label{#2}
   \end{figure}
 }
-
+\makeatother
 
     %-3b Nuevo comando : \apacodigo (para bloques de código, con fondo tipo tarjeta)
     \tcbset{
@@ -2545,101 +2568,191 @@ overlay last = {%borde
 %    \end{tikzpicture}
 %}
 
-\newcommand{\neuronacompleta}[3][1]{%
+%\newcommand{\neuronacompleta}[3][1]{%
+%\begin{tikzpicture}[
+%    scale=#1,
+%    input/.style={circle, draw, fill=yellow!50, minimum size=0.28cm},
+%    synapse/.style={-{Stealth[length=2.2mm]}, thick},
+%    sumnode/.style={circle, draw, thick, minimum size=1.55cm, font=\Large},
+%    block/.style={rectangle, draw, thick, minimum width=1.15cm, minimum height=1.05cm, font=\large},
+%    lbl/.style={font=\small}
+%]
+%% Título
+%\node[font=\large\bfseries] at (4.5,4.5) {NEURONA #3};
+%
+%% Espaciado vertical
+%\pgfmathsetmacro{\N}{#2}
+%\pgfmathsetmacro{\spacing}{5.8/(\N+1)}
+%
+%% ---- Entradas ----
+%\foreach \i in {1,...,#2} {
+%    \pgfmathsetmacro{\y}{5.2 - \i*\spacing}
+%    \node[input] (x\i) at (-2.6,\y) {};
+%
+%    % Etiquetas de entrada
+%    \ifnum\i=1
+%        \node[lbl,left=3pt] at (x\i.west) {$x_1$};
+%    \else\ifnum\i=2
+%        \node[lbl,left=3pt] at (x\i.west) {$x_2$};
+%    \else\ifnum\i=#2
+%        \node[lbl,left=3pt] at (x\i.west) {$x_n$};
+%    \else
+%        \node[lbl,left=3pt] at (x\i.west) {$x_{\i}$};
+%    \fi\fi\fi
+%}
+%
+%% Puntos suspensivos
+%\ifnum#2>3
+%    \node at (-2.9,2.55) {$\vdots$};
+%    \node at (-1.0,2.55) {$\vdots$};
+%\fi
+%
+%% ---- Nodo sumador ----
+%\node[sumnode] (sum) at (3.4,1.7) {$\Sigma$};
+%\node[lbl,above=3pt] at (sum.north) {Cuerpo};
+%
+%% ---- Función de activación ----
+%\node[block] (act) at (6.0,1.7) {$f_{()}$};
+%
+%% ---- Umbral (entra por abajo, sin tocar Σ) ----
+%\node[input] (theta) at (3.4,-0.9) {};
+%\node[lbl,below=3pt] at (theta.south) {Umbral};
+%\node[lbl,left=3pt] at (theta.west) {$\theta_{#3}$};
+%\draw[synapse] (theta) -- (sum.south);
+%
+%% ---- Líneas de sinapsis + pesos (clave para evitar solapamiento) ----
+%% Usamos pos más a la izquierda y alternamos arriba/abajo
+%\foreach \i in {1,...,#2} {
+%    \pgfmathsetmacro{\y}{5.2 - \i*\spacing}
+%
+%    \ifnum\i=1
+%        \draw[synapse] (x\i) --
+%            node[above,sloped,pos=0.32,font=\footnotesize] {$w_{#3 1}$}
+%            (sum.west);
+%    \else\ifnum\i=2
+%        \draw[synapse] (x\i) --
+%            node[above,sloped,pos=0.32,font=\footnotesize] {$w_{#3 2}$}
+%            (sum.west);
+%    \else\ifnum\i=#2
+%        \draw[synapse] (x\i) --
+%            node[below,sloped,pos=0.32,font=\footnotesize] {$w_{#3 n}$}
+%            (sum.west);
+%    \else
+%        % Alternar posición para las intermedias
+%        \pgfmathparse{int(mod(\i,2))}
+%        \ifnum\pgfmathresult=0
+%            \draw[synapse] (x\i) --
+%                node[below,sloped,pos=0.30,font=\footnotesize] {$w_{#3\i}$}
+%                (sum.west);
+%        \else
+%            \draw[synapse] (x\i) --
+%                node[above,sloped,pos=0.30,font=\footnotesize] {$w_{#3\i}$}
+%                (sum.west);
+%        \fi
+%    \fi\fi\fi
+%}
+%
+%% ---- Salida ----
+%\draw[synapse] (sum) -- (act);
+%\draw[synapse] (act) -- node[above,font=\small] {Axón} (9.4,1.7);
+%
+%\node[lbl,right=3pt] at (9.4,1.15) {$y_{#3}$};
+%\node[lbl,above right] at (8.6,2.3) {Salida};
+%
+%% Etiquetas generales
+%\node[lbl] at (-2.6,5.7) {Entradas};
+%\node[lbl] at (-0.6,5.25) {sinapsis};
+%\node[lbl] at (-2.6,-1.5) {Dendritas};
+%\end{tikzpicture}
+%}
+
+\newcommand{\neuronacompleta}[1][1]{%
 \begin{tikzpicture}[
     scale=#1,
-    input/.style={circle, draw, fill=yellow!50, minimum size=0.28cm},
+    graygradient/.style={
+        draw=black,
+        thick,
+        top color=gray!10,
+        bottom color=gray!40,
+        shading=axis
+    },
+    weightnode/.style={
+        graygradient,
+        rectangle,
+        minimum size=0.9cm,
+        font=\large\bfseries,
+        anchor=west
+    },
+    sumnode/.style={
+        graygradient,
+        circle,
+        minimum size=1.4cm,
+        font=\huge\bfseries,
+        anchor=center
+    },
+    activnode/.style={
+        graygradient,
+        rectangle,
+        minimum width=1.6cm,
+        minimum height=0.9cm,
+        font=\large\bfseries,
+        anchor=west
+    },
     synapse/.style={-{Stealth[length=2.2mm]}, thick},
-    sumnode/.style={circle, draw, thick, minimum size=1.55cm, font=\Large},
-    block/.style={rectangle, draw, thick, minimum width=1.15cm, minimum height=1.05cm, font=\large},
-    lbl/.style={font=\small}
+    lbl/.style={font=\large\itshape}
 ]
-% Título
-\node[font=\large\bfseries] at (4.5,4.5) {NEURONA #3};
 
-% Espaciado vertical
-\pgfmathsetmacro{\N}{#2}
-\pgfmathsetmacro{\spacing}{5.8/(\N+1)}
+% Coordenadas clave
+\pgfmathsetmacro{\yOne}{1.8}
+\pgfmathsetmacro{\yTwo}{0}
+\pgfmathsetmacro{\yN}{-1.8}
 
-% ---- Entradas ----
-\foreach \i in {1,...,#2} {
-    \pgfmathsetmacro{\y}{5.2 - \i*\spacing}
-    \node[input] (x\i) at (-2.6,\y) {};
+\pgfmathsetmacro{\labelX}{-3.4}
+\pgfmathsetmacro{\arrowX}{-2.3}
+\pgfmathsetmacro{\weightX}{-0.5}
+\pgfmathsetmacro{\sumX}{3.2}
+\pgfmathsetmacro{\actX}{5.0}
 
-    % Etiquetas de entrada
-    \ifnum\i=1
-        \node[lbl,left=3pt] at (x\i.west) {$x_1$};
-    \else\ifnum\i=2
-        \node[lbl,left=3pt] at (x\i.west) {$x_2$};
-    \else\ifnum\i=#2
-        \node[lbl,left=3pt] at (x\i.west) {$x_n$};
-    \else
-        \node[lbl,left=3pt] at (x\i.west) {$x_{\i}$};
-    \fi\fi\fi
-}
+% ---- 1. Entradas y Flechas expandidas hacia atrás ----
+% Fila 1: x_1 -> w_1
+\node[lbl,left=2pt] at (\labelX,\yOne) {$x_1$};
+\filldraw[graygradient] (\arrowX,\yOne+0.18) -- ++(1.15,0) -- ++(0.2,-0.18) -- ++(-0.2,-0.18) -- ++(-1.15,0) -- ++(0.18,0.18) -- cycle;
+\node[weightnode] (w1) at (\weightX,\yOne) {$w_1$};
 
-% Puntos suspensivos
-\ifnum#2>3
-    \node at (-2.9,2.55) {$\vdots$};
-    \node at (-1.0,2.55) {$\vdots$};
-\fi
+% Fila 2: x_2 -> w_2
+\node[lbl,left=2pt] at (\labelX,\yTwo) {$x_2$};
+\filldraw[graygradient] (\arrowX,\yTwo+0.18) -- ++(1.15,0) -- ++(0.2,-0.18) -- ++(-0.2,-0.18) -- ++(-1.15,0) -- ++(0.18,0.18) -- cycle;
+\node[weightnode] (w2) at (\weightX,\yTwo) {$w_2$};
 
-% ---- Nodo sumador ----
-\node[sumnode] (sum) at (3.4,1.7) {$\Sigma$};
-\node[lbl,above=3pt] at (sum.north) {Cuerpo};
+% Fila 3: x_n -> w_n
+\node[lbl,left=2pt] at (\labelX,\yN) {$x_n$};
+\filldraw[graygradient] (\arrowX,\yN+0.18) -- ++(1.15,0) -- ++(0.2,-0.18) -- ++(-0.2,-0.18) -- ++(-1.15,0) -- ++(0.18,0.18) -- cycle;
+\node[weightnode] (wn) at (\weightX,\yN) {$w_n$};
 
-% ---- Función de activación ----
-\node[block] (act) at (6.0,1.7) {$f_{()}$};
+% Puntos suspensivos entre pesos
+\node[font=\large] at (0.0,-0.9) {$\vdots$};
 
-% ---- Umbral (entra por abajo, sin tocar Σ) ----
-\node[input] (theta) at (3.4,-0.9) {};
-\node[lbl,below=3pt] at (theta.south) {Umbral};
-\node[lbl,left=3pt] at (theta.west) {$\theta_{#3}$};
-\draw[synapse] (theta) -- (sum.south);
+% ---- Nodo Sumador (\Sigma) ----
+\node[sumnode] (sum) at (\sumX,0) {$\Sigma$};
 
-% ---- Líneas de sinapsis + pesos (clave para evitar solapamiento) ----
-% Usamos pos más a la izquierda y alternamos arriba/abajo
-\foreach \i in {1,...,#2} {
-    \pgfmathsetmacro{\y}{5.2 - \i*\spacing}
+% ---- Umbral (- \theta superior) ----
+\node[lbl] (theta) at (\sumX,1.8) {$-\theta$};
+\draw[synapse] (theta.south) -- (sum.north);
 
-    \ifnum\i=1
-        \draw[synapse] (x\i) --
-            node[above,sloped,pos=0.32,font=\footnotesize] {$w_{#3 1}$}
-            (sum.west);
-    \else\ifnum\i=2
-        \draw[synapse] (x\i) --
-            node[above,sloped,pos=0.32,font=\footnotesize] {$w_{#3 2}$}
-            (sum.west);
-    \else\ifnum\i=#2
-        \draw[synapse] (x\i) --
-            node[below,sloped,pos=0.32,font=\footnotesize] {$w_{#3 n}$}
-            (sum.west);
-    \else
-        % Alternar posición para las intermedias
-        \pgfmathparse{int(mod(\i,2))}
-        \ifnum\pgfmathresult=0
-            \draw[synapse] (x\i) --
-                node[below,sloped,pos=0.30,font=\footnotesize] {$w_{#3\i}$}
-                (sum.west);
-        \else
-            \draw[synapse] (x\i) --
-                node[above,sloped,pos=0.30,font=\footnotesize] {$w_{#3\i}$}
-                (sum.west);
-        \fi
-    \fi\fi\fi
-}
+% ---- 2. Conexiones separadas en la llegada al nodo sumador ----
+\draw[synapse] (w1.east) -- ++(0.7,0) -- (sum.150);
+\draw[synapse] (w2.east) -- (sum.west);
+\draw[synapse] (wn.east) -- ++(0.7,0) -- (sum.210);
 
-% ---- Salida ----
-\draw[synapse] (sum) -- (act);
-\draw[synapse] (act) -- node[above,font=\small] {Axón} (9.4,1.7);
+% ---- Función de Activación g(.) ----
+\node[activnode] (act) at (\actX,0) {$g(.)$};
 
-\node[lbl,right=3pt] at (9.4,1.15) {$y_{#3}$};
-\node[lbl,above right] at (8.6,2.3) {Salida};
+% Conexión Suma -> Función con etiqueta u
+\draw[synapse] (sum.east) -- node[above,pos=0.5,lbl] {$u$} (act.west);
 
-% Etiquetas generales
-\node[lbl] at (-2.6,5.7) {Entradas};
-\node[lbl] at (-0.6,5.25) {sinapsis};
-\node[lbl] at (-2.6,-1.5) {Dendritas};
+% ---- 3. Salida con la cola de la flecha extendida ----
+\draw[synapse] (act.east) -- (7.5,0) node[right=2pt,lbl] {$y$};
+
 \end{tikzpicture}
 }
 
@@ -2722,7 +2835,7 @@ overlay last = {%borde
 !pip install roboflow
 
 from roboflow import Roboflow
-rf = Roboflow(api_key="CXVV9IELxDgKnbtwzG6yM")
+rf = Roboflow(api_key="API_KEY_PRIVADA")
 project = rf.workspace("cristhopers-workspace").project("pavescan-rqsfz")
 version = project.version(4)
 dataset = version.download("png-mask-semantic")
@@ -2918,11 +3031,6 @@ return tensor
 
 \begin{filecontents*}{codigo_cargar-segformer.py}
  def intentar cargar segformer():
-    """
-    Intenta cargar el modelo SegFormer. Devuelve True si tuvo éxito.
-    Si falla (carpeta no existe, torch no disponible, etc.) devuelve False
-    y el pipeline continúa con umbral adaptativo como respaldo.
-    """
     if _segformer_cache["disponible"] is not None:
         return _segformer_cache["disponible"]
 
@@ -3051,7 +3159,7 @@ def paso7_calcular_metricas(prediccion, ground_truth):
 
 \begin{filecontents*}{codigo_nube3D.py}
 def paso8_nube_puntos_desde_realsense(ruta_npy, mascara_bache=None,
-                                       fx=420.0, fy=420.0, cx=424.0, cy=240.0):
+                                       fx=D435I_FX, fy=D435I_FY, cx=D435I_CX, cy=D435I_CY:
     if not os.path.isfile(ruta_npy):
         raise FileNotFoundError(f"[RealSense] No se encontró el archivo: '{ruta_npy}'")
 
@@ -3059,8 +3167,8 @@ def paso8_nube_puntos_desde_realsense(ruta_npy, mascara_bache=None,
     h, w = depth_mm.shape
 
     # Reescalar intrínsecos si la captura no es 848×480 (D435i resolución variable)
-    escala_x = w / 848.0
-    escala_y = h / 480.0
+    escala_x = w / 1280.0
+    escala_y = h / 720.0
     fx_r, fy_r = fx * escala_x, fy * escala_y
     cx_r, cy_r = cx * escala_x, cy * escala_y
 
@@ -3173,7 +3281,8 @@ def paso9b_filtrar_outliers(puntos, k_vecinos=10, factor=2.0):
 \end{filecontents*}
 
 \begin{filecontents*}{codigo_pixel3D.py}
-def paso10_pixel_a_3d(u, v, altura_sensor=1.25, fx=420.0, fy=420.0,cx=424.0, cy=240.0):
+def paso10_pixel_a_3d((u, v, altura_sensor=1.20, fx=D435I_FX, fy=D435I_FY,
+                       cx=D435I_CX, cy=D435I_CY):
 
     Z = altura_sensor
     X = (u - cx) * Z / fx
@@ -3183,7 +3292,10 @@ def paso10_pixel_a_3d(u, v, altura_sensor=1.25, fx=420.0, fy=420.0,cx=424.0, cy=
 \end{filecontents*}
 
 \begin{filecontents*}{codigo_estimardiametro.py}
-def paso10b_estimar_diametro(contorno, altura_sensor=1.25, fov_h=87.0,res_ancho=512, res_alto=512, fov_v=58.0):
+def paso10b_estimar_diametro(contorno, altura_sensor=1.20, fov_h=None,
+                              res_ancho=512, res_alto=512, fov_v=None,
+                              ancho_nativo=D435I_ANCHO_REF,
+                              alto_nativo=D435I_ALTO_REF):
     if contorno is None or len(contorno) < 3:
         return 0.0
 
@@ -3195,28 +3307,32 @@ def paso10b_estimar_diametro(contorno, altura_sensor=1.25, fov_h=87.0,res_ancho=
     if len(contorno) < 20:
         print(f"     [Diámetro] ⚠ Contorno con solo {len(contorno)} puntos — diámetro aproximado")
 
-    # Transformada de distancia para el mayor círculo inscrito
-    bbox = cv2.boundingRect(contorno)
-    x, y, w, h = bbox
+    if fov_h is not None and fov_v is not None:
+        W_real = 2 * altura_sensor * math.tan(math.radians(fov_h) / 2)
+        H_real = 2 * altura_sensor * math.tan(math.radians(fov_v) / 2)
+        esc_x, esc_y = W_real / res_ancho, H_real / res_alto
+    else:
+        esc_x = (ancho_nativo / res_ancho) * altura_sensor / D435I_FX
+        esc_y = (alto_nativo  / res_alto)  * altura_sensor / D435I_FY
+
+    RES_M = 0.002                                   # lienzo isotrópico: 2 mm por píxel
+    x, y, w, h = cv2.boundingRect(contorno)
+    mascara_local = np.zeros((h, w), dtype=np.uint8)
+    cv2.drawContours(mascara_local, [np.asarray(contorno) - np.array([[[x, y]]])],
+                     -1, 255, cv2.FILLED)
+
+    ancho_iso = max(3, int(round(w * esc_x / RES_M)))
+    alto_iso  = max(3, int(round(h * esc_y / RES_M)))
+    mascara_iso = cv2.resize(mascara_local, (ancho_iso, alto_iso),
+                             interpolation=cv2.INTER_NEAREST)
     margen = 10
-    mascara_local  = np.zeros((h + 2*margen, w + 2*margen), dtype=np.uint8)
-    contorno_local = contorno - np.array([[[x - margen, y - margen]]])
-    cv2.drawContours(mascara_local, [contorno_local], -1, 255, cv2.FILLED)
-    dist_transform = cv2.distanceTransform(mascara_local, cv2.DIST_L2, 5)
-    radio_pixeles  = float(dist_transform.max())
+    mascara_iso = cv2.copyMakeBorder(mascara_iso, margen, margen, margen, margen,
+                                     cv2.BORDER_CONSTANT, value=0)
 
-    # Escala horizontal y vertical promediada
-    theta_h = math.radians(fov_h)
-    theta_v = math.radians(fov_v)
-    W_real  = 2 * altura_sensor * math.tan(theta_h / 2)
-    H_real  = 2 * altura_sensor * math.tan(theta_v / 2)
-    H_scale = W_real / res_ancho
-    V_scale = H_real / res_alto
-    escala  = (H_scale + V_scale) / 2
+    dist_transform = cv2.distanceTransform(mascara_iso, cv2.DIST_L2, cv2.DIST_MASK_PRECISE)
+    radio_px = float(dist_transform.max())
 
-    # Diámetro en cm
-    diametro_m  = (2 * radio_pixeles) * escala
-    diametro_cm = diametro_m * 100
+    diametro_cm = max(0.0, (2 * radio_px - 1.0) * RES_M * 100)
 
     # Validar rangos según Manual MTC Tabla 4-8
     if diametro_cm < 5:
@@ -3230,30 +3346,23 @@ def paso10b_estimar_diametro(contorno, altura_sensor=1.25, fov_h=87.0,res_ancho=
 
     return round(diametro_cm, 2)
 
+
 \end{filecontents*}
 
 \begin{filecontents*}{codigo_estimarprof.py}
-def paso10c_estimar_profundidad(puntos_bache):
+def paso10c_estimar_profundidad(puntos_bache, normal, D, percentil=90.0):
 
-    if len(puntos_bache) < 5:
+   if puntos_bache is None or len(puntos_bache) < 5:
         return 0.0
 
-    z_valores = puntos_bache[:, 2]
+    distancias = np.asarray(puntos_bache, dtype=np.float64) @ np.asarray(normal) + D
+    fondo_m = float(np.percentile(distancias, percentil))
 
-    z_inf          = z_valores[z_valores <= np.percentile(z_valores, 40)]
-    z_superficie   = float(np.median(z_inf)) if len(z_inf) > 0 \
-                     else float(np.percentile(z_valores, 25))
-
-    z_mas_profundo = float(np.percentile(z_valores, 95))
-
-    if z_mas_profundo <= z_superficie:
+    if fondo_m <= 0:
         print(f"     [Profundidad MTC] ⚠ No se detectó depresión significativa")
         return 0.0
 
-    profundidad_m  = z_mas_profundo - z_superficie
-    profundidad_mm = max(0.0, profundidad_m * 1000)
-
-    # Validar umbral normativo MTC Sec.410/415
+    profundidad_mm = fondo_m * 1000.0
     if profundidad_mm < 50:
         print(f"     [Profundidad MTC] ✓ {profundidad_mm:.2f} mm → Sec.410 Parchado Superficial")
     else:
@@ -3329,7 +3438,6 @@ def paso11_logica_difusa(diametro_cm, profundidad_mm):
             act_tecnica[tecnica]   = max(act_tecnica[tecnica],   activacion)
 
     # Defuzzificación — centroide
-    # Solo dos técnicas: Sec.410 y Sec.415 (ambas Conservación Rutinaria)
     valores_gravedad = {'GRAVEDAD_1': 0.20, 'GRAVEDAD_2': 0.55, 'GRAVEDAD_3': 0.90}
     valores_tecnica  = {
         'PARCHADO_SUPERFICIAL': 0.35,
@@ -3384,15 +3492,74 @@ def paso11_logica_difusa(diametro_cm, profundidad_mm):
 % ------------------------------------------------------------
 
 
+%\NewDocumentCommand{\codigo}{m}{%
+%  \begingroup
+%  \raggedright
+%  %\lstinputlisting[style=Python]{codigo_#1.py}%
+%  \lstinputlisting[
+%    style=Python,
+%    xleftmargin=0pt,
+%    resetmargins=true
+%  ]{codigo_#1.py}%
+%  \endgroup
+%}
+% ------------------------------------------------------------
+% Estilo visual tipo tarjeta moderna (estilo Jupyter/IDE) para \codigo
+% ------------------------------------------------------------
+\definecolor{codeBg}{RGB}{244, 246, 249}       % Fondo suave del cuerpo
+\definecolor{codeHeader}{RGB}{233, 237, 242}   % Fondo de la barra superior "Python"
+\definecolor{codeBorder}{RGB}{222, 226, 232}   % Borde sutil redondeado
+\definecolor{codeText}{RGB}{55, 65, 81}        % Color del texto "Python" e ícono
+
+\newtcolorbox{tarjetaPython}{
+  enhanced,
+  colback=codeBg,
+  colframe=codeBorder,
+  colbacktitle=codeHeader,
+  coltitle=codeText,
+  boxrule=0.6pt,
+  arc=6pt,
+  outer arc=6pt,
+  toptitle=5pt,
+  bottomtitle=5pt,
+  lefttitle=12pt,
+  righttitle=12pt,
+  top=8pt,
+  bottom=8pt,
+  left=12pt,
+  right=12pt,
+  boxsep=0pt,
+  width=\linewidth,
+  fonttitle=\sffamily\footnotesize\bfseries,
+  title={Python \hfill {\normalfont\small\faIcon[regular]{copy}}},
+  before upper={\raggedright},
+}
+
+%\NewDocumentCommand{\codigo}{m}{%
+%  \begin{tarjetaPython}%
+%    \lstinputlisting[
+%      style=Python,
+%      xleftmargin=0pt,
+%      resetmargins=true,
+%      aboveskip=0pt,
+%      belowskip=0pt
+%    ]{codigo_#1.py}%
+%  \end{tarjetaPython}%
+%}
+
 \NewDocumentCommand{\codigo}{m}{%
-  \begingroup
-  \raggedright
-  %\lstinputlisting[style=Python]{codigo_#1.py}%
-  \lstinputlisting[
-    style=Python,
-    xleftmargin=0pt,
-    resetmargins=true
-  ]{codigo_#1.py}%
-  \endgroup
+  \begin{tarjetaPython}%
+    \lstinputlisting[
+      style=Python,
+      basicstyle=\ttfamily\scriptsize,
+      breaklines=true,
+      breakatwhitespace=false,
+      postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space},
+      xleftmargin=0pt,
+      xrightmargin=0pt,
+      aboveskip=0pt,
+      belowskip=0pt
+    ]{codigo_#1.py}%
+  \end{tarjetaPython}%
 }
 %1
